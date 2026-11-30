@@ -1,19 +1,8 @@
-import {getPhotos} from './api.js';
+import {createPhotos} from './data.js';
 import {renderPhotos} from './render-photos.js';
 import {initBigPicture} from './big-picture.js';
-import './form.js';
 
-const LOAD_ERROR_DURATION = 5000;
-const loadError = document.querySelector('.data-error');
+const photos = createPhotos();
 
-getPhotos()
-  .then((photos) => {
-    renderPhotos(photos);
-    initBigPicture(photos);
-  })
-  .catch(() => {
-    loadError.textContent = 'Не удалось загрузить фотографии. Обновите страницу, чтобы попробовать снова.';
-    setTimeout(() => {
-      loadError.textContent = '';
-    }, LOAD_ERROR_DURATION);
-  });
+renderPhotos(photos);
+initBigPicture(photos);
