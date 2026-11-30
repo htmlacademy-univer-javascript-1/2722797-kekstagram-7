@@ -1,8 +1,15 @@
+import {resetImageEditor} from './image-editor.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const closeButton = uploadForm.querySelector('.img-upload__cancel');
+
+const pristine = new window.Pristine(uploadForm, {
+  classTo: 'img-upload__field-wrapper',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextClass: 'form-error'
+});
 
 const onDocumentKeydown = (evt) => {
   if (evt.key === 'Escape') {
@@ -21,6 +28,7 @@ function closeForm() {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   uploadForm.reset();
+  resetImageEditor();
   pristine.reset();
   uploadInput.value = '';
   document.removeEventListener('keydown', onDocumentKeydown);
@@ -32,12 +40,6 @@ closeButton.addEventListener('click', closeForm);
 
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
-
-const pristine = new window.Pristine(uploadForm, {
-  classTo: 'img-upload__field-wrapper',
-  errorTextParent: 'img-upload__field-wrapper',
-  errorTextClass: 'form-error'
-});
 
 const getHashtags = (value) => value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
