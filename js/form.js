@@ -1,9 +1,20 @@
+import {uploadPhoto} from './api.js';
+import {showUploadMessage} from './upload-message.js';
 import {resetImageEditor} from './image-editor.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const closeButton = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
+
+let isSubmitting = false;
+
+const setSubmitting = (value) => {
+  isSubmitting = value;
+  submitButton.disabled = value;
+  closeButton.disabled = value;
+};
 
 const pristine = new window.Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -12,7 +23,7 @@ const pristine = new window.Pristine(uploadForm, {
 });
 
 const onDocumentKeydown = (evt) => {
-  if (evt.key === 'Escape') {
+  if (evt.key === 'Escape' && !isSubmitting) {
     evt.preventDefault();
     closeForm();
   }
@@ -35,7 +46,10 @@ function closeForm() {
 }
 
 uploadInput.addEventListener('change', openForm);
-closeButton.addEventListener('click', closeForm);
+closeButton.addEventListener('click', (evt) => {
+  evt.preventDefault();
+  closeForm();
+});
 
 
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
@@ -64,10 +78,27 @@ pristine.addValidator(
   'Комментарий не должен превышать 140 символов'
 );
 
-uploadForm.addEventListener('submit', (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+uploadForm.addEventListener('submit', async (evt) => {
+  evt.preventDefault();
+
+  if (isSubmitting || !pristine.validate()) {
+    return;
   }
+
+  const data = new FormData(uploadForm);
+  setSubmitting(true);
+
+  try {
+    await uploadPhoto(data);
+  } catch (error) {
+    setSubmitting(false);
+    showUploadMessage('error');
+    return;
+  }
+
+  setSubmitting(false);
+  closeForm();
+  showUploadMessage('success');
 });
 
 [hashtagsInput, descriptionInput].forEach((input) => {
