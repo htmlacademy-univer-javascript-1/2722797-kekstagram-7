@@ -36,7 +36,8 @@ const createComment = (comment) => {
 };
 
 const updateCommentsCount = () => {
-  commentCountBlock.textContent = `${shownCommentsCount} из ${currentComments.length} комментариев`;
+  commentCountBlock.querySelector('.social__comment-shown-count').textContent = shownCommentsCount;
+  commentsCount.textContent = currentComments.length;
 };
 
 const renderNextComments = () => {

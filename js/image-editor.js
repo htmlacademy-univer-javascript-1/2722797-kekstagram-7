@@ -46,7 +46,7 @@ noUiSlider.create(slider, {
 slider.noUiSlider.on('update', (values, handle, unencoded) => {
   if (currentEffect) {
     const level = unencoded[handle];
-    effectInput.value = values[handle];
+    effectInput.value = level;
     preview.style.filter = `${currentEffect.filter}(${level}${currentEffect.unit})`;
   }
 });

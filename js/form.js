@@ -72,15 +72,15 @@ function closeForm() {
   uploadForm.reset();
   resetImageEditor();
   if (photoUrl) {
-  URL.revokeObjectURL(photoUrl);
-  photoUrl = null;
-}
+    URL.revokeObjectURL(photoUrl);
+    photoUrl = null;
+  }
 
-preview.src = 'img/upload-default-image.jpg';
+  preview.src = 'img/upload-default-image.jpg';
 
-effectPreviews.forEach((effectPreview) => {
-  effectPreview.style.backgroundImage = '';
-});
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = '';
+  });
   pristine.reset();
   uploadInput.value = '';
   document.removeEventListener('keydown', onDocumentKeydown);
