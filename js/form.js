@@ -7,7 +7,38 @@ const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const closeButton = uploadForm.querySelector('.img-upload__cancel');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 
+const preview = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
+
+let photoUrl = null;
+
+const showSelectedPhoto = () => {
+  const file = uploadInput.files[0];
+
+  if (!file) {
+    return;
+  }
+
+  const fileName = file.name.toLowerCase();
+  const isValid = FILE_TYPES.some((type) => fileName.endsWith(`.${type}`));
+
+  if (!isValid) {
+    return;
+  }
+
+  if (photoUrl) {
+    URL.revokeObjectURL(photoUrl);
+  }
+
+  photoUrl = URL.createObjectURL(file);
+  preview.src = photoUrl;
+
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = `url("${photoUrl}")`;
+  });
+};
 let isSubmitting = false;
 
 const setSubmitting = (value) => {
@@ -40,12 +71,29 @@ function closeForm() {
   document.body.classList.remove('modal-open');
   uploadForm.reset();
   resetImageEditor();
+  if (photoUrl) {
+  URL.revokeObjectURL(photoUrl);
+  photoUrl = null;
+}
+
+preview.src = 'img/upload-default-image.jpg';
+
+effectPreviews.forEach((effectPreview) => {
+  effectPreview.style.backgroundImage = '';
+});
   pristine.reset();
   uploadInput.value = '';
   document.removeEventListener('keydown', onDocumentKeydown);
 }
 
-uploadInput.addEventListener('change', openForm);
+uploadInput.addEventListener('change', () => {
+  if (!uploadInput.files.length) {
+    return;
+  }
+
+  showSelectedPhoto();
+  openForm();
+});
 closeButton.addEventListener('click', (evt) => {
   evt.preventDefault();
   closeForm();
