@@ -1,11 +1,10 @@
-import {getPhotos} from './api.js';
+import {createPhotos} from './data.js';
 import {renderPhotos} from './render-photos.js';
 import {initBigPicture} from './big-picture.js';
 import './form.js';
 import {initFilters} from './img-filters.js';
 
-const LOAD_ERROR_DURATION = 5000;
-const loadError = document.querySelector('.data-error');
+const photos = createPhotos();
 
 getPhotos()
   .then((photos) => {
